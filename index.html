@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>早期退職への道</title>
+  <style>
+    /* ── リセット & ベース ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+      --accent: #2d6a4f;
+      --accent-light: #d8f3dc;
+      --border: #e5e7eb;
+      --font-sans: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      --font-mono: 'SF Mono', 'Consolas', monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── レイアウト ── */
+    .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── ヘッダー ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .site-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .site-title span { color: var(--accent); }
+    nav { display: flex; gap: 24px; }
+    nav a {
+      font-size: 13px;
+      color: var(--muted);
+      transition: color 0.15s;
+    }
+    nav a:hover { color: var(--text); }
+
+    /* ── ヒーロー ── */
+    .hero {
+      padding: 80px 0 64px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 500px;
+      margin: 0 auto 32px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-item { text-align: center; }
+    .stat-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── セクション共通 ── */
+    section { padding: 56px 0; }
+    section + section { border-top: 1px solid var(--border); }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 32px;
+    }
+
+    /* ── 記事カード ── */
+    .post-list { display: flex; flex-direction: column; gap: 24px; }
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: box-shadow 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+    .post-card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      border-color: #d1d5db;
+    }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .post-tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .post-date {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .post-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .post-card p { font-size: 14px; color: var(--muted); }
+    .post-card .read-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .post-card .read-more::after { content: '→'; }
+
+    /* ── カテゴリ ── */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .category-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: border-color 0.15s, transform 0.15s;
+      cursor: pointer;
+    }
+    .category-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .category-icon { font-size: 28px; margin-bottom: 8px; }
+    .category-name { font-size: 13px; font-weight: 600; }
+    .category-count { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── プロフィール ── */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+    .profile-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .profile-info .role {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .profile-info p { font-size: 14px; color: var(--muted); }
+    .profile-info .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .profile-tag {
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    /* ── フッター ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 12px; }
+    footer .footer-links a:hover { color: var(--text); }
+
+    /* ── レスポンシブ ── */
+    @media (max-width: 600px) {
+      .hero-stats { gap: 24px; }
+      .profile-card { flex-direction: column; }
+      nav { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="inner">
+      <div class="site-title"><span>早期退職</span>への道</div>
+      <nav>
+        <a href="#posts">記事</a>
+        <a href="#categories">カテゴリ</a>
+        <a href="#about">プロフィール</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ヒーロー -->
+    <section class="hero">
+      <div class="hero-badge">FIRE / 早期退職</div>
+      <h1>自由な時間を、<br>自分の力でつかみにいく。</h1>
+      <p>資産形成・節約・副業・投資の記録。40代でのFIRE達成を目指す、リアルな軌跡をつづります。</p>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-number" id="progress-number">0</div>
+          <div class="stat-label">目標達成率（%）</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">2,480</div>
+          <div class="stat-label">総資産（万円）</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">3.2</div>
+          <div class="stat-label">月間利回り（%）</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4</div>
+          <div class="stat-label">退職まで（年）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 最新記事 -->
+    <section id="posts">
+      <div class="section-label">Latest Posts</div>
+      <div class="section-title">最新の記事</div>
+
+      <div class="post-list">
+
+        <article class="post-card">
+          <div class="post-meta">
+            <span class="post-tag">資産形成</span>
+            <span class="post-date">2026-06-05</span>
+          </div>
+          <h3>2026年5月の資産状況レポート｜ついに2,400万円を突破</h3>
+          <p>先月比＋78万円。インデックス投資の複利効果がじわじわと効いてきました。内訳と感想をまとめます。</p>
+          <span class="read-more">続きを読む</span>
+        </article>
+
+        <article class="post-card">
+          <div class="post-meta">
+            <span class="post-tag">節約</span>
+            <span class="post-date">2026-05-22</span>
+          </div>
+          <h3>固定費を月3万円削減した方法｜通信・保険・サブスクを一気に見直し</h3>
+          <p>家計の固定費を徹底的に棚卸ししました。意外と残っていたサブスク代に衝撃。削減のステップを解説します。</p>
+          <span class="read-more">続きを読む</span>
+        </article>
+
+        <article class="post-card">
+          <div class="post-meta">
+            <span class="post-tag">マインドセット</span>
+            <span class="post-date">2026-05-10</span>
+          </div>
+          <h3>「もっと働けば将来が安心」という幻想を手放した話</h3>
+          <p>長年信じていた「頑張れば報われる」が崩れた瞬間。FIREを目指すことにした本当の理由を書きます。</p>
+          <span class="read-more">続きを読む</span>
+        </article>
+
+        <article class="post-card">
+          <div class="post-meta">
+            <span class="post-tag">投資</span>
+            <span class="post-date">2026-04-28</span>
+          </div>
+          <h3>新NISA フル活用戦略｜成長投資枠・積立投資枠の私の使い方</h3>
+          <p>2024年から始まった新NISAをどう活用しているか。毎月の入金額・銘柄選び・リバランス方針を公開します。</p>
+          <span class="read-more">続きを読む</span>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- カテゴリ -->
+    <section id="categories">
+      <div class="section-label">Categories</div>
+      <div class="section-title">カテゴリ</div>
+
+      <div class="category-grid">
+        <div class="category-card">
+          <div class="category-icon">📈</div>
+          <div class="category-name">資産形成</div>
+          <div class="category-count">12記事</div>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">💰</div>
+          <div class="category-name">節約・家計</div>
+          <div class="category-count">8記事</div>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">📊</div>
+          <div class="category-name">投資・NISA</div>
+          <div class="category-count">10記事</div>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">💼</div>
+          <div class="category-name">副業</div>
+          <div class="category-count">5記事</div>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">🧠</div>
+          <div class="category-name">マインドセット</div>
+          <div class="category-count">7記事</div>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">🗓️</div>
+          <div class="category-name">月次レポート</div>
+          <div class="category-count">17記事</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- プロフィール -->
+    <section id="about">
+      <div class="section-label">About</div>
+      <div class="section-title">プロフィール</div>
+
+      <div class="profile-card">
+        <div class="avatar">🌿</div>
+        <div class="profile-info">
+          <h3>管理人</h3>
+          <div class="role">FIRE達成を目指す会社員</div>
+          <p>
+            40代・会社員。2021年からFIREを意識し始め、資産形成・節約・副業に取り組んでいます。
+            目標は数年以内の早期退職。リアルな数字と経験を包み隠さず発信していきます。
+          </p>
+          <div class="tags">
+            <span class="profile-tag">インデックス投資</span>
+            <span class="profile-tag">新NISA</span>
+            <span class="profile-tag">節約生活</span>
+            <span class="profile-tag">副業</span>
+            <span class="profile-tag">FIRE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-links">
+      <a href="#posts">記事一覧</a>
+      <a href="#categories">カテゴリ</a>
+      <a href="#about">プロフィール</a>
+    </div>
+    <p>© 2026 早期退職への道</p>
+  </footer>
+
+  <script>
+    // 目標達成率のカウントアップアニメーション
+    const target = 62;
+    const el = document.getElementById('progress-number');
+    let current = 0;
+    const step = () => {
+      if (current < target) {
+        current = Math.min(current + 1, target);
+        el.textContent = current;
+        requestAnimationFrame(step);
+      }
+    };
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) { step(); observer.disconnect(); }
+    });
+    observer.observe(el);
+  </script>
+
+</body>
+</html>
